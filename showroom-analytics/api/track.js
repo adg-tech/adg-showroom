@@ -1,17 +1,10 @@
-// Receives one event from a brand page and increments counters in Upstash Redis.
+// Receives one event from a brand page and records it as a tiny blob.
+// Everything about the event lives in the filename, so reading back is a
+// directory listing rather than thousands of downloads. One file per event
+// means two simultaneous scans can never overwrite each other.
 // Fire-and-forget: always returns 204 so a tracking failure never affects the page.
 
-const REDIS_URL =
-  process.env.KV_REST_API_URL ||
-  process.env.UPSTASH_REDIS_REST_URL ||
-  process.env.REDIS_REST_URL;
-const REDIS_TOKEN =
-  process.env.KV_REST_API_TOKEN ||
-  process.env.UPSTASH_REDIS_REST_TOKEN ||
-  process.env.REDIS_REST_TOKEN;
-
-// 400 days, so a year of daily history survives
-const DAY_TTL = 60 * 60 * 24 * 400;
+import { put } from '@vercel/blob';
 
 function today() {
   // Fixed to US Eastern so "today" matches showroom hours, not UTC
@@ -20,21 +13,7 @@ function today() {
 
 function clean(value, max) {
   if (typeof value !== 'string') return '';
-  return value.replace(/[^a-zA-Z0-9 _\-().&]/g, '').trim().slice(0, max);
-}
-
-async function pipeline(commands) {
-  if (!REDIS_URL || !REDIS_TOKEN) throw new Error('Redis env vars not set');
-  const res = await fetch(`${REDIS_URL}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${REDIS_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(commands),
-  });
-  if (!res.ok) throw new Error(`Redis ${res.status}`);
-  return res.json();
+  return value.replace(/[^a-zA-Z0-9 _().&-]/g, '').trim().slice(0, max);
 }
 
 export default async function handler(req, res) {
@@ -50,28 +29,29 @@ export default async function handler(req, res) {
     if (typeof body === 'string') body = JSON.parse(body);
     if (!body || typeof body !== 'object') return res.status(204).end();
 
-    const brand = clean(body.brand, 40);
+    const brand = clean(body.brand, 40).replace(/[^a-zA-Z0-9_-]/g, '-');
     if (!brand) return res.status(204).end();
 
-    const type = body.type === 'click' ? 'click' : 'view';
     const day = today();
-    const cmds = [['SADD', 'brands', brand]];
+    const month = day.slice(0, 7);
+    const id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-    if (type === 'view') {
-      cmds.push(['INCR', `v:${brand}:total`]);
-      cmds.push(['INCR', `v:${brand}:${day}`]);
-      cmds.push(['EXPIRE', `v:${brand}:${day}`, DAY_TTL]);
-      cmds.push(['INCR', `v:_all:${day}`]);
-      cmds.push(['EXPIRE', `v:_all:${day}`, DAY_TTL]);
-    } else {
+    let name;
+    if (body.type === 'click') {
       const label = clean(body.label, 60) || 'Unlabeled';
-      cmds.push(['HINCRBY', `c:${brand}`, label, 1]);
-      cmds.push(['INCR', `c:${brand}:total`]);
+      const enc = Buffer.from(label, 'utf8').toString('base64url');
+      name = `e/${month}/${day}__c__${brand}__${enc}__${id}`;
+    } else {
+      name = `e/${month}/${day}__v__${brand}__${id}`;
     }
 
-    await pipeline(cmds);
+    await put(name, '1', {
+      access: 'public',
+      addRandomSuffix: false,
+      contentType: 'text/plain',
+    });
   } catch (err) {
-    // Swallow everything — tracking must never surface an error to a visitor
+    // Swallow everything - tracking must never surface an error to a visitor
     console.error('track error', err && err.message);
   }
 
