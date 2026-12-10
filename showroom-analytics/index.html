@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Showroom QR Analytics — ADG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tan: #A4968A;
+    --tan-dark: #8d7f73;
+    --ink: #1b1917;
+    --muted: #6f675f;
+    --line: #e4ded8;
+    --bg: #f6f3f0;
+    --card: #ffffff;
+    --blue: #246FC5;
+    --radius: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Avenir Next LT Pro', 'Avenir Next', 'Avenir', 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── GATE ── */
+  #gate {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .gate-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+  .gate-card h1 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .gate-card p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+  input[type="password"] {
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fbf9f8;
+    text-align: center;
+    letter-spacing: 0.08em;
+  }
+  input[type="password"]:focus { outline: 2px solid var(--tan); outline-offset: 1px; }
+  button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--tan);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: var(--tan-dark); }
+  .err { color: #b4453f; font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+  /* ── SHELL ── */
+  #app { display: none; max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  header.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  header.top h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  header.top .sub { font-size: 12px; color: var(--muted); }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .kpi .n { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .panel h2 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* ── BRAND ROWS ── */
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 64px;
+    gap: 12px;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .row:last-of-type { border-bottom: none; }
+  .row:hover .nm { color: var(--blue); }
+  .nm { font-size: 14px; font-weight: 600; }
+  .bar-wrap { height: 7px; background: #efeae6; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .bar { height: 100%; background: var(--tan); border-radius: 4px; }
+  .ct { font-size: 17px; font-weight: 700; text-align: right; letter-spacing: -0.02em; }
+
+  .clicks {
+    display: none;
+    padding: 4px 0 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .clicks table { width: 100%; border-collapse: collapse; }
+  .clicks td {
+    font-size: 13px;
+    padding: 5px 0;
+    color: var(--muted);
+  }
+  .clicks td:last-child { text-align: right; font-weight: 600; color: var(--ink); }
+  .clicks .none { font-size: 13px; color: var(--muted); font-style: italic; }
+
+  footer.note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 28px; line-height: 1.6; }
+
+  @media (max-width: 560px) {
+    header.top h1 { font-size: 19px; }
+    .kpi .n { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <form class="gate-card" onsubmit="unlock(event)">
+    <h1>Showroom QR Analytics</h1>
+    <p>ADG Home Interiors</p>
+    <input type="password" id="pc" placeholder="Passcode" autocomplete="current-password" autofocus>
+    <button type="submit">View dashboard</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top">
+    <h1>Showroom QR Analytics</h1>
+    <div class="sub" id="stamp"></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="panel">
+    <h2>Scans — last 30 days</h2>
+    <div id="trend"></div>
+  </div>
+
+  <div class="panel">
+    <h2>By collection — tap a row for link clicks</h2>
+    <div id="rows"></div>
+  </div>
+
+  <footer class="note">
+    Counts every page load, so a visitor who scans twice counts twice.<br>
+    Data held for ~13 months.
+  </footer>
+</div>
+
+<script>
+var KEY = 'adg_qr_pc';
+var data = null;
+
+function unlock(e) {
+  if (e) e.preventDefault();
+  var pc = document.getElementById('pc').value.trim();
+  if (!pc) return;
+  load(pc, true);
+}
+
+function load(pc, interactive) {
+  var err = document.getElementById('err');
+  if (interactive) err.textContent = 'Checking…';
+
+  fetch('/api/stats', { headers: { 'x-passcode': pc } })
+    .then(function (r) {
+      if (r.status === 401) throw new Error('That passcode did not work.');
+      if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || 'Server error'); });
+      return r.json();
+    })
+    .then(function (json) {
+      data = json;
+      try { sessionStorage.setItem(KEY, pc); } catch (e) {}
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      render();
+    })
+    .catch(function (e) {
+      try { sessionStorage.removeItem(KEY); } catch (err2) {}
+      if (interactive) err.textContent = e.message;
+      else { document.getElementById('gate').style.display = 'flex'; }
+    });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+
+function render() {
+  var brands = data.brands || [];
+  var live = brands.filter(function (b) { return b.total > 0; });
+
+  // ── KPIs ──
+  var last7 = data.allDaily.slice(-7).reduce(function (a, b) { return a + b; }, 0);
+  var prev7 = data.allDaily.slice(-14, -7).reduce(function (a, b) { return a + b; }, 0);
+  var clicksTotal = brands.reduce(function (sum, b) {
+    return sum + b.clicks.reduce(function (s, c) { return s + c.count; }, 0);
+  }, 0);
+  var delta = prev7 ? Math.round(((last7 - prev7) / prev7) * 100) : null;
+
+  document.getElementById('kpis').innerHTML = [
+    kpi(data.grandTotal, 'Scans all time'),
+    kpi(last7, 'Last 7 days' + (delta === null ? '' : ' · ' + (delta >= 0 ? '+' : '') + delta + '%')),
+    kpi(clicksTotal, 'Link clicks'),
+    kpi(live.length, 'Collections scanned')
+  ].join('');
+
+  // ── Trend ──
+  document.getElementById('trend').innerHTML = chart(data.days, data.allDaily);
+
+  // ── Brand rows ──
+  var max = Math.max.apply(null, brands.map(function (b) { return b.total; }).concat([1]));
+  var html = '';
+  brands.forEach(function (b, i) {
+    var pct = Math.round((b.total / max) * 100);
+    html +=
+      '<div class="row" onclick="toggle(' + i + ')">' +
+        '<div>' +
+          '<div class="nm">' + esc(b.name) + '</div>' +
+          '<div class="bar-wrap"><div class="bar" style="width:' + pct + '%"></div></div>' +
+        '</div>' +
+        '<div class="ct">' + b.total + '</div>' +
+      '</div>' +
+      '<div class="clicks" id="c' + i + '">' + clickTable(b.clicks) + '</div>';
+  });
+  if (!brands.length) {
+    html = '<p style="font-size:13px;color:var(--muted)">No scans recorded yet. Once the tracking snippet is live on the brand pages, numbers appear here within seconds of the first scan.</p>';
+  }
+  document.getElementById('rows').innerHTML = html;
+
+  document.getElementById('stamp').textContent =
+    'Updated ' + new Date(data.generated).toLocaleString('en-US', {
+      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+    });
+}
+
+function kpi(n, label) {
+  return '<div class="kpi"><div class="n">' + n + '</div><div class="l">' + esc(label) + '</div></div>';
+}
+
+function clickTable(clicks) {
+  if (!clicks || !clicks.length) return '<div class="none">No link clicks recorded yet.</div>';
+  return '<table>' + clicks.map(function (c) {
+    return '<tr><td>' + esc(c.label) + '</td><td>' + c.count + '</td></tr>';
+  }).join('') + '</table>';
+}
+
+function toggle(i) {
+  var el = document.getElementById('c' + i);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+// Hand-drawn SVG line chart — no libraries
+function chart(days, values) {
+  var W = 900, H = 210, P = 28;
+  var max = Math.max.apply(null, values.concat([1]));
+  var n = values.length;
+  var step = (W - P * 2) / Math.max(n - 1, 1);
+
+  var pts = values.map(function (v, i) {
+    return [P + i * step, H - P - (v / max) * (H - P * 2)];
+  });
+
+  var line = pts.map(function (p, i) {
+    return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  }).join(' ');
+
+  var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - P) +
+             ' L' + pts[0][0].toFixed(1) + ' ' + (H - P) + ' Z';
+
+  // horizontal guides
+  var guides = '';
+  [0, 0.5, 1].forEach(function (f) {
+    var y = H - P - f * (H - P * 2);
+    guides += '<line x1="' + P + '" y1="' + y + '" x2="' + (W - P) + '" y2="' + y +
+              '" stroke="#e4ded8" stroke-width="1"/>' +
+              '<text x="' + (P - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#6f675f">' +
+              Math.round(max * f) + '</text>';
+  });
+
+  // date labels at both ends and the middle
+  var labels = '';
+  [0, Math.floor(n / 2), n - 1].forEach(function (i) {
+    var d = new Date(days[i] + 'T12:00:00');
+    labels += '<text x="' + pts[i][0].toFixed(1) + '" y="' + (H - P + 18) +
+              '" text-anchor="middle" font-size="11" fill="#6f675f">' +
+              d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</text>';
+  });
+
+  var dots = pts.map(function (p, i) {
+    return values[i] > 0
+      ? '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.5" fill="#A4968A"/>'
+      : '';
+  }).join('');
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Scans over the last 30 days">' +
+    guides +
+    '<path d="' + area + '" fill="#A4968A" opacity="0.13"/>' +
+    '<path d="' + line + '" fill="none" stroke="#A4968A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+    dots + labels +
+  '</svg>';
+}
+
+// Stay signed in for the browser session
+(function () {
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch (e) {}
+  if (saved) load(saved, false);
+})();
+</script>
+
+</body>
+</html>
