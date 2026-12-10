@@ -1,23 +1,23 @@
 // Returns the whole dashboard payload. Requires the passcode.
+// Reads every event filename from Blob storage and tallies them.
 
-const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || process.env.REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.REDIS_REST_TOKEN;
+import { list } from '@vercel/blob';
+
 const PASSCODE = process.env.DASH_PASSCODE;
-
 const DAYS = 30;
 
 // Pretty names for the dashboard. Any brand not listed shows its raw id.
 const LABELS = {
-  envision: 'Envision — Vanguard',
-  'tori-petite': 'Tori Petite — Century',
-  cornerstone: 'Cornerstone — Century',
-  'crlaine-88': 'CD88 Series — CR Laine',
-  'lexington-pds': 'PDS I & II — Lexington',
-  precedent: 'Luxury Suite Retreat — Precedent',
-  'norwalk-louise': 'Louise Sectional — Norwalk',
-  'rowe-comfort-craft': 'Comfort & Craft — Rowe',
-  'sherrill-9600-9700': '9600/9700 — Sherrill',
-  'theodore-alexander': 'TAilor Fit — Theodore Alexander',
+  envision: 'Envision - Vanguard',
+  'tori-petite': 'Tori Petite - Century',
+  cornerstone: 'Cornerstone - Century',
+  'crlaine-88': 'CD88 Series - CR Laine',
+  'lexington-pds': 'PDS I & II - Lexington',
+  precedent: 'Luxury Suite Retreat - Precedent',
+  'norwalk-louise': 'Louise Sectional - Norwalk',
+  'rowe-comfort-craft': 'Comfort & Craft - Rowe',
+  'sherrill-9600-9700': '9600/9700 - Sherrill',
+  'theodore-alexander': 'TAilor Fit - Theodore Alexander',
 };
 
 function dayList(n) {
@@ -30,18 +30,67 @@ function dayList(n) {
   return out;
 }
 
-async function pipeline(commands) {
-  const res = await fetch(`${REDIS_URL}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${REDIS_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(commands),
+// "e/2026-12/2026-12-10__v__envision__ab12cd" -> event object
+export function parsePath(pathname) {
+  const file = pathname.split('/').pop() || '';
+  const bits = file.split('__');
+  if (bits.length < 4) return null;
+  const [day, kind, brand] = bits;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  if (kind === 'v') return { day, kind: 'v', brand };
+  if (kind === 'c') {
+    let label = 'Unlabeled';
+    try {
+      label = Buffer.from(bits[3], 'base64url').toString('utf8') || 'Unlabeled';
+    } catch (e) {
+      /* keep the fallback */
+    }
+    return { day, kind: 'c', brand, label };
+  }
+  return null;
+}
+
+export function tally(paths, days) {
+  const totals = {};
+  const daily = {};
+  const clicks = {};
+
+  paths.forEach((p) => {
+    const ev = parsePath(p);
+    if (!ev) return;
+    if (ev.kind === 'v') {
+      totals[ev.brand] = (totals[ev.brand] || 0) + 1;
+      if (!daily[ev.brand]) daily[ev.brand] = {};
+      daily[ev.brand][ev.day] = (daily[ev.brand][ev.day] || 0) + 1;
+    } else {
+      if (!clicks[ev.brand]) clicks[ev.brand] = {};
+      clicks[ev.brand][ev.label] = (clicks[ev.brand][ev.label] || 0) + 1;
+      if (totals[ev.brand] === undefined) totals[ev.brand] = 0;
+    }
   });
-  if (!res.ok) throw new Error(`Redis ${res.status}`);
-  const json = await res.json();
-  return json.map((r) => (r && 'result' in r ? r.result : null));
+
+  const brands = Object.keys(totals).sort().map((id) => ({
+    id,
+    name: LABELS[id] || id,
+    total: totals[id],
+    daily: days.map((d) => (daily[id] && daily[id][d]) || 0),
+    clicks: Object.entries(clicks[id] || {})
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count),
+  }));
+
+  brands.sort((a, b) => b.total - a.total);
+
+  const allDaily = days.map((_, i) =>
+    brands.reduce((sum, b) => sum + b.daily[i], 0)
+  );
+
+  return {
+    days,
+    brands,
+    allDaily,
+    grandTotal: brands.reduce((s, b) => s + b.total, 0),
+  };
 }
 
 export default async function handler(req, res) {
@@ -52,60 +101,20 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Bad passcode' });
   }
 
-  if (!REDIS_URL || !REDIS_TOKEN) {
-    return res.status(500).json({ error: 'Storage is not configured yet.' });
-  }
-
   try {
-    const [brands] = await pipeline([['SMEMBERS', 'brands']]);
-    const list = (brands || []).sort();
-    const days = dayList(DAYS);
+    const paths = [];
+    let cursor;
+    let guard = 0;
+    do {
+      const page = await list({ prefix: 'e/', limit: 1000, cursor });
+      page.blobs.forEach((b) => paths.push(b.pathname));
+      cursor = page.cursor;
+      guard += 1;
+    } while (cursor && guard < 30);
 
-    // One round trip for everything else
-    const cmds = [];
-    list.forEach((b) => cmds.push(['GET', `v:${b}:total`]));
-    list.forEach((b) => cmds.push(['HGETALL', `c:${b}`]));
-    list.forEach((b) => days.forEach((d) => cmds.push(['GET', `v:${b}:${d}`])));
-
-    const out = cmds.length ? await pipeline(cmds) : [];
-
-    let i = 0;
-    const totals = list.map(() => Number(out[i++]) || 0);
-    const clickMaps = list.map(() => {
-      const raw = out[i++];
-      const obj = {};
-      if (Array.isArray(raw)) {
-        for (let k = 0; k < raw.length; k += 2) obj[raw[k]] = Number(raw[k + 1]) || 0;
-      } else if (raw && typeof raw === 'object') {
-        Object.entries(raw).forEach(([k, v]) => (obj[k] = Number(v) || 0));
-      }
-      return obj;
-    });
-    const series = list.map(() => days.map(() => Number(out[i++]) || 0));
-
-    const brandData = list.map((id, n) => ({
-      id,
-      name: LABELS[id] || id,
-      total: totals[n],
-      daily: series[n],
-      clicks: Object.entries(clickMaps[n])
-        .map(([label, count]) => ({ label, count }))
-        .sort((a, b) => b.count - a.count),
-    }));
-
-    brandData.sort((a, b) => b.total - a.total);
-
-    const allDaily = days.map((_, n) =>
-      series.reduce((sum, s) => sum + (s[n] || 0), 0)
-    );
-
-    return res.status(200).json({
-      days,
-      brands: brandData,
-      allDaily,
-      grandTotal: totals.reduce((a, b) => a + b, 0),
-      generated: new Date().toISOString(),
-    });
+    const payload = tally(paths, dayList(DAYS));
+    payload.generated = new Date().toISOString();
+    return res.status(200).json(payload);
   } catch (err) {
     return res.status(500).json({ error: String((err && err.message) || err) });
   }
