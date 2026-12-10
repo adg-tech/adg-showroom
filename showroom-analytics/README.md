@@ -55,3 +55,5 @@ Daily rows expire after about 13 months; all-time totals do not.
 To add a brand, drop the snippet on its page with a new data-brand value.
 It appears on the dashboard at its first scan. For a friendly display
 name, add a line to the LABELS list at the top of api/stats.js.
+
+Storage: Vercel Blob store showroom-analytics-blob, public access.
