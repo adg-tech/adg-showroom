@@ -1,8 +1,14 @@
 // Receives one event from a brand page and increments counters in Upstash Redis.
 // Fire-and-forget: always returns 204 so a tracking failure never affects the page.
 
-const REDIS_URL = process.env.KV_REST_API_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN;
+const REDIS_URL =
+  process.env.KV_REST_API_URL ||
+  process.env.UPSTASH_REDIS_REST_URL ||
+  process.env.REDIS_REST_URL;
+const REDIS_TOKEN =
+  process.env.KV_REST_API_TOKEN ||
+  process.env.UPSTASH_REDIS_REST_TOKEN ||
+  process.env.REDIS_REST_TOKEN;
 
 // 400 days, so a year of daily history survives
 const DAY_TTL = 60 * 60 * 24 * 400;
