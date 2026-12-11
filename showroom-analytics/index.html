@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Showroom QR Analytics — ADG</title>
+<title>Showroom Analytics — ADG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -18,6 +18,8 @@
     --bg: #f6f3f0;
     --card: #ffffff;
     --blue: #246FC5;
+    --green: #5b7f6b;
+    --red: #b4453f;
     --radius: 14px;
   }
 
@@ -48,12 +50,7 @@
     max-width: 360px;
     text-align: center;
   }
-  .gate-card h1 {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin-bottom: 6px;
-  }
+  .gate-card h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
   .gate-card p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
   input[type="password"] {
     width: 100%;
@@ -67,7 +64,7 @@
     letter-spacing: 0.08em;
   }
   input[type="password"]:focus { outline: 2px solid var(--tan); outline-offset: 1px; }
-  button {
+  button.go {
     font: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -81,8 +78,8 @@
     cursor: pointer;
     transition: background 0.15s;
   }
-  button:hover { background: var(--tan-dark); }
-  .err { color: #b4453f; font-size: 13px; margin-top: 12px; min-height: 18px; }
+  button.go:hover { background: var(--tan-dark); }
+  .err { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 18px; }
 
   /* ── SHELL ── */
   #app { display: none; max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
@@ -93,16 +90,16 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
-  header.top h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  header.top h1 { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; }
   header.top .sub { font-size: 12px; color: var(--muted); }
 
   .kpis {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
-    margin-bottom: 22px;
+    margin-bottom: 30px;
   }
   .kpi {
     background: var(--card);
@@ -111,62 +108,113 @@
     padding: 16px 18px;
   }
   .kpi .n { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 5px; line-height: 1.4; }
+  .kpi .d { font-size: 12px; font-weight: 600; margin-top: 6px; }
+  .kpi .d.up { color: var(--green); }
+  .kpi .d.down { color: var(--red); }
+
+  /* ── SECTIONS ── */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 2px 12px;
+  }
+  .section-head h2 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .section-head a {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+    text-decoration: none;
+  }
+  .section-head a:hover { text-decoration: underline; }
+  .section { margin-bottom: 34px; }
 
   .panel {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 20px;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
-  .panel h2 {
+  .panel h3 {
     font-size: 13px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+  .panel svg { width: 100%; height: auto; display: block; }
+
+  .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .two-up { grid-template-columns: 1fr; } }
+
+  /* mini stat strip */
+  .strip { display: flex; flex-wrap: wrap; gap: 26px; }
+  .strip div span { display: block; }
+  .strip .v { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .strip .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; margin-top: 3px; }
+
+  .sub-label {
+    font-size: 11px;
     color: var(--muted);
-    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin: 22px 0 11px;
   }
 
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* horizontal bars */
+  .hbar { margin-bottom: 11px; }
+  .hbar:last-child { margin-bottom: 0; }
+  .hbar .t { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; gap: 12px; }
+  .hbar .t b { font-weight: 600; }
+  .hbar .track { height: 7px; background: #efe9e4; border-radius: 4px; overflow: hidden; }
+  .hbar .fill { height: 100%; background: var(--tan); border-radius: 4px; }
 
-  /* ── BRAND ROWS ── */
+  /* QR collection rows */
   .row {
     display: grid;
-    grid-template-columns: 1fr 64px;
-    gap: 12px;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
     align-items: center;
-    padding: 9px 0;
+    padding: 12px 2px;
     border-bottom: 1px solid var(--line);
     cursor: pointer;
   }
   .row:last-of-type { border-bottom: none; }
-  .row:hover .nm { color: var(--blue); }
-  .nm { font-size: 14px; font-weight: 600; }
-  .bar-wrap { height: 7px; background: #efeae6; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .row .nm { font-size: 14px; font-weight: 600; }
+  .row .ct { font-size: 17px; font-weight: 700; }
+  .bar-wrap { height: 6px; background: #efe9e4; border-radius: 4px; margin-top: 7px; overflow: hidden; }
   .bar { height: 100%; background: var(--tan); border-radius: 4px; }
-  .ct { font-size: 17px; font-weight: 700; text-align: right; letter-spacing: -0.02em; }
-
-  .clicks {
-    display: none;
-    padding: 4px 0 12px 0;
-    border-bottom: 1px solid var(--line);
-  }
+  .clicks { display: none; padding: 4px 2px 14px; }
   .clicks table { width: 100%; border-collapse: collapse; }
-  .clicks td {
-    font-size: 13px;
-    padding: 5px 0;
-    color: var(--muted);
-  }
+  .clicks td { font-size: 13px; padding: 5px 0; color: var(--muted); }
   .clicks td:last-child { text-align: right; font-weight: 600; color: var(--ink); }
   .clicks .none { font-size: 13px; color: var(--muted); font-style: italic; }
 
-  footer.note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 28px; line-height: 1.6; }
+  .empty { font-size: 13px; color: var(--muted); }
+  .warn {
+    font-size: 13px;
+    color: #8a5a20;
+    background: #fdf5e8;
+    border: 1px solid #f0e0c4;
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+
+  footer.note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 30px; line-height: 1.7; }
 
   @media (max-width: 560px) {
-    header.top h1 { font-size: 19px; }
+    header.top h1 { font-size: 20px; }
     .kpi .n { font-size: 23px; }
+    .strip { gap: 18px; }
   }
 </style>
 </head>
@@ -174,40 +222,50 @@
 
 <div id="gate">
   <form class="gate-card" onsubmit="unlock(event)">
-    <h1>Showroom QR Analytics</h1>
+    <h1>Showroom Analytics</h1>
     <p>ADG Home Interiors</p>
     <input type="password" id="pc" placeholder="Passcode" autocomplete="current-password" autofocus>
-    <button type="submit">View dashboard</button>
+    <button class="go" type="submit">View dashboard</button>
     <div class="err" id="err"></div>
   </form>
 </div>
 
 <div id="app">
   <header class="top">
-    <h1>Showroom QR Analytics</h1>
+    <h1>Showroom Analytics</h1>
     <div class="sub" id="stamp"></div>
   </header>
 
   <div class="kpis" id="kpis"></div>
 
-  <div class="panel">
-    <h2>Scans — last 30 days</h2>
-    <div id="trend"></div>
+  <!-- ── VISITORS ── -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Showroom visitors</h2>
+      <a id="visitor-link" href="https://adg-showroom-visitors.vercel.app" target="_blank" rel="noopener">
+        Full visitor log, with designers and companies &rsaquo;
+      </a>
+    </div>
+    <div id="visitors"></div>
   </div>
 
-  <div class="panel">
-    <h2>By collection — tap a row for link clicks</h2>
-    <div id="rows"></div>
+  <!-- ── QR SCANS ── -->
+  <div class="section">
+    <div class="section-head">
+      <h2>QR code scans</h2>
+    </div>
+    <div id="qr"></div>
   </div>
 
   <footer class="note">
-    Counts every page load, so a visitor who scans twice counts twice.<br>
-    Data held for ~13 months.
+    Sign-ins come from the front-desk tablet. Scans count every load of a collection page,
+    so one visitor scanning twice counts twice.<br>
+    Scan data is held for about 13 months.
   </footer>
 </div>
 
 <script>
-var KEY = 'adg_qr_pc';
+var KEY = 'adg_hub_pc';
 var data = null;
 
 function unlock(e) {
@@ -221,8 +279,9 @@ function load(pc, interactive) {
   var err = document.getElementById('err');
   if (interactive) err.textContent = 'Checking…';
 
-  fetch('/api/stats', { headers: { 'x-passcode': pc } })
+  fetch('/api/overview', { headers: { 'x-passcode': pc } })
     .then(function (r) {
+      if (r.status === 503) throw new Error('The dashboard passcode has not been set up on the server yet.');
       if (r.status === 401) throw new Error('That passcode did not work.');
       if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || 'Server error'); });
       return r.json();
@@ -235,9 +294,9 @@ function load(pc, interactive) {
       render();
     })
     .catch(function (e) {
-      try { sessionStorage.removeItem(KEY); } catch (err2) {}
+      try { sessionStorage.removeItem(KEY); } catch (e2) {}
       if (interactive) err.textContent = e.message;
-      else { document.getElementById('gate').style.display = 'flex'; }
+      else document.getElementById('gate').style.display = 'flex';
     });
 }
 
@@ -247,47 +306,46 @@ function esc(s) {
   });
 }
 
-function render() {
-  var brands = data.brands || [];
-  var live = brands.filter(function (b) { return b.total > 0; });
+function num(n) {
+  return (n === null || n === undefined) ? '—' : Number(n).toLocaleString('en-US');
+}
 
-  // ── KPIs ──
-  var last7 = data.allDaily.slice(-7).reduce(function (a, b) { return a + b; }, 0);
-  var prev7 = data.allDaily.slice(-14, -7).reduce(function (a, b) { return a + b; }, 0);
-  var clicksTotal = brands.reduce(function (sum, b) {
-    return sum + b.clicks.reduce(function (s, c) { return s + c.count; }, 0);
-  }, 0);
-  var delta = prev7 ? Math.round(((last7 - prev7) / prev7) * 100) : null;
+function pct(f) {
+  return (f === null || f === undefined) ? '—' : Math.round(f * 100) + '%';
+}
 
-  document.getElementById('kpis').innerHTML = [
-    kpi(data.grandTotal, 'Scans all time'),
-    kpi(last7, 'Last 7 days' + (delta === null ? '' : ' · ' + (delta >= 0 ? '+' : '') + delta + '%')),
-    kpi(clicksTotal, 'Link clicks'),
-    kpi(live.length, 'Collections scanned')
-  ].join('');
-
-  // ── Trend ──
-  document.getElementById('trend').innerHTML = chart(data.days, data.allDaily);
-
-  // ── Brand rows ──
-  var max = Math.max.apply(null, brands.map(function (b) { return b.total; }).concat([1]));
-  var html = '';
-  brands.forEach(function (b, i) {
-    var pct = Math.round((b.total / max) * 100);
-    html +=
-      '<div class="row" onclick="toggle(' + i + ')">' +
-        '<div>' +
-          '<div class="nm">' + esc(b.name) + '</div>' +
-          '<div class="bar-wrap"><div class="bar" style="width:' + pct + '%"></div></div>' +
-        '</div>' +
-        '<div class="ct">' + b.total + '</div>' +
-      '</div>' +
-      '<div class="clicks" id="c' + i + '">' + clickTable(b.clicks) + '</div>';
-  });
-  if (!brands.length) {
-    html = '<p style="font-size:13px;color:var(--muted)">No scans recorded yet. Once the tracking snippet is live on the brand pages, numbers appear here within seconds of the first scan.</p>';
+function kpi(n, label, delta) {
+  var d = '';
+  if (delta !== null && delta !== undefined && isFinite(delta)) {
+    var up = delta >= 0;
+    d = '<div class="d ' + (up ? 'up' : 'down') + '">' +
+        (up ? '▲ +' : '▼ ') + Math.round(delta * 100) + '%</div>';
   }
-  document.getElementById('rows').innerHTML = html;
+  return '<div class="kpi"><div class="n">' + n + '</div>' +
+         '<div class="l">' + esc(label) + '</div>' + d + '</div>';
+}
+
+function render() {
+  var v = data.visitors;
+  var q = data.qr;
+
+  // ── Combined headline numbers ──
+  var last7 = null, delta7 = null;
+  if (q && q.allDaily) {
+    last7 = q.allDaily.slice(-7).reduce(function (a, b) { return a + b; }, 0);
+    var prev7 = q.allDaily.slice(-14, -7).reduce(function (a, b) { return a + b; }, 0);
+    delta7 = prev7 ? (last7 - prev7) / prev7 : null;
+  }
+
+  var tiles = [];
+  tiles.push(kpi(v ? num(v.visitsL12) : '—', 'Visitors, last 12 months', v ? v.changeL12 : null));
+  tiles.push(kpi(v ? num(v.visitsAll) : '—', 'Sign-ins all time'));
+  tiles.push(kpi(q ? num(q.grandTotal) : '—', 'QR scans all time'));
+  tiles.push(kpi(last7 === null ? '—' : num(last7), 'QR scans, last 7 days', delta7));
+  document.getElementById('kpis').innerHTML = tiles.join('');
+
+  renderVisitors(v);
+  renderQr(q);
 
   document.getElementById('stamp').textContent =
     'Updated ' + new Date(data.generated).toLocaleString('en-US', {
@@ -295,8 +353,81 @@ function render() {
     });
 }
 
-function kpi(n, label) {
-  return '<div class="kpi"><div class="n">' + n + '</div><div class="l">' + esc(label) + '</div></div>';
+function renderVisitors(v) {
+  var host = document.getElementById('visitors');
+
+  if (!v) {
+    host.innerHTML = '<div class="panel"><div class="warn">' +
+      esc(data.visitorsError || 'Visitor data is unavailable right now.') +
+      ' The rest of the page is unaffected.</div></div>';
+    return;
+  }
+
+  var html = '';
+
+  // monthly trend
+  html += '<div class="panel"><h3>Sign-ins by month</h3>' +
+          monthChart(v.monthly) + '</div>';
+
+  html += '<div class="two-up">';
+
+  // stat strip
+  html += '<div class="panel"><h3>Who is coming in</h3><div class="strip">' +
+    '<div><span class="v">' + pct(v.repeatShare) + '</span><span class="k">Repeat visitors</span></div>' +
+    '<div><span class="v">' + pct(v.tradeShareL12) + '</span><span class="k">Trade, last 12m</span></div>' +
+    '<div><span class="v">' + num(v.firmsL12) + '</span><span class="k">Companies, last 12m</span></div>' +
+    '</div>';
+
+  if (v.ytd && v.ytd.length) {
+    html += '<div class="sub-label">Sign-ins by year</div>' + bars(v.ytd.map(function (y) {
+      return { label: y.year, count: y.visits };
+    }));
+  }
+  html += '</div>';
+
+  // purpose
+  html += '<div class="panel"><h3>Why they came in</h3>';
+  html += (v.purpose && v.purpose.length)
+    ? bars(v.purpose)
+    : '<p class="empty">No purpose recorded.</p>';
+  html += '</div>';
+
+  html += '</div>';
+  host.innerHTML = html;
+}
+
+function renderQr(q) {
+  var host = document.getElementById('qr');
+
+  if (!q) {
+    host.innerHTML = '<div class="panel"><div class="warn">' +
+      esc(data.qrError || 'Scan data is unavailable right now.') + '</div></div>';
+    return;
+  }
+
+  var html = '<div class="panel"><h3>Scans, last 30 days</h3>' +
+             dayChart(q.days, q.allDaily) + '</div>';
+
+  html += '<div class="panel"><h3>By collection — tap a row for link clicks</h3>';
+
+  var brands = q.brands || [];
+  if (!brands.length) {
+    html += '<p class="empty">No scans recorded yet.</p>';
+  } else {
+    var max = Math.max.apply(null, brands.map(function (b) { return b.total; }).concat([1]));
+    brands.forEach(function (b, i) {
+      var w = Math.round((b.total / max) * 100);
+      html +=
+        '<div class="row" onclick="toggle(' + i + ')">' +
+          '<div><div class="nm">' + esc(b.name) + '</div>' +
+          '<div class="bar-wrap"><div class="bar" style="width:' + w + '%"></div></div></div>' +
+          '<div class="ct">' + b.total + '</div>' +
+        '</div>' +
+        '<div class="clicks" id="c' + i + '">' + clickTable(b.clicks) + '</div>';
+    });
+  }
+  html += '</div>';
+  host.innerHTML = html;
 }
 
 function clickTable(clicks) {
@@ -311,8 +442,66 @@ function toggle(i) {
   el.style.display = el.style.display === 'block' ? 'none' : 'block';
 }
 
-// Hand-drawn SVG line chart — no libraries
-function chart(days, values) {
+// ── Horizontal bar list ──
+function bars(items) {
+  var max = Math.max.apply(null, items.map(function (i) { return i.count; }).concat([1]));
+  return items.map(function (i) {
+    var w = Math.round((i.count / max) * 100);
+    return '<div class="hbar">' +
+      '<div class="t"><span>' + esc(i.label) + '</span><b>' + num(i.count) + '</b></div>' +
+      '<div class="track"><div class="fill" style="width:' + w + '%"></div></div>' +
+    '</div>';
+  }).join('');
+}
+
+// ── Monthly bar chart, last bar hatched when the month is incomplete ──
+function monthChart(months) {
+  if (!months || !months.length) return '<p class="empty">No sign-ins recorded.</p>';
+
+  var W = 900, H = 220, P = 30, BOT = 26;
+  var max = Math.max.apply(null, months.map(function (m) { return m.visits; }).concat([1]));
+  var n = months.length;
+  var slot = (W - P * 2) / n;
+  var bw = Math.max(slot * 0.62, 3);
+
+  var guides = '';
+  [0, 0.5, 1].forEach(function (f) {
+    var y = H - BOT - f * (H - BOT - P);
+    guides += '<line x1="' + P + '" y1="' + y.toFixed(1) + '" x2="' + (W - P) + '" y2="' + y.toFixed(1) +
+              '" stroke="#e4ded8" stroke-width="1"/>' +
+              '<text x="' + (P - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#6f675f">' +
+              Math.round(max * f) + '</text>';
+  });
+
+  var rects = months.map(function (m, i) {
+    var h = (m.visits / max) * (H - BOT - P);
+    var x = P + i * slot + (slot - bw) / 2;
+    var y = H - BOT - h;
+    return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) +
+           '" height="' + Math.max(h, 0).toFixed(1) + '" rx="2" fill="#A4968A"' +
+           (m.partial ? ' opacity="0.45"' : '') + '><title>' + esc(m.month) + ': ' + m.visits +
+           (m.partial ? ' so far' : '') + '</title></rect>';
+  }).join('');
+
+  var labels = '';
+  [0, Math.floor(n / 2), n - 1].forEach(function (i) {
+    var m = months[i];
+    if (!m) return;
+    var d = new Date(m.month + '-01T12:00:00');
+    var x = P + i * slot + slot / 2;
+    labels += '<text x="' + x.toFixed(1) + '" y="' + (H - BOT + 17) +
+              '" text-anchor="middle" font-size="11" fill="#6f675f">' +
+              d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }) + '</text>';
+  });
+
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Showroom sign-ins by month">' +
+         guides + rects + labels + '</svg>';
+}
+
+// ── 30-day line chart ──
+function dayChart(days, values) {
+  if (!days || !days.length) return '<p class="empty">No scans recorded.</p>';
+
   var W = 900, H = 210, P = 28;
   var max = Math.max.apply(null, values.concat([1]));
   var n = values.length;
@@ -329,7 +518,6 @@ function chart(days, values) {
   var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - P) +
              ' L' + pts[0][0].toFixed(1) + ' ' + (H - P) + ' Z';
 
-  // horizontal guides
   var guides = '';
   [0, 0.5, 1].forEach(function (f) {
     var y = H - P - f * (H - P * 2);
@@ -339,7 +527,6 @@ function chart(days, values) {
               Math.round(max * f) + '</text>';
   });
 
-  // date labels at both ends and the middle
   var labels = '';
   [0, Math.floor(n / 2), n - 1].forEach(function (i) {
     var d = new Date(days[i] + 'T12:00:00');
