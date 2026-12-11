@@ -43,10 +43,15 @@ function slimVisitors(j) {
       year: y.year,
       visits: num(y.visits) || 0,
     })),
+    // The visitor service names these { purpose, last_12m, all_time }.
+    // Fall back through the other spellings in case that ever changes.
     purpose: (Array.isArray(j.purpose) ? j.purpose : [])
       .map((p) => ({
-        label: p.label || p.purpose || p.name || 'Not selected',
-        count: num(p.count) || num(p.visits) || 0,
+        label: p.purpose || p.label || p.name || 'Not selected',
+        count: num(p.last_12m) !== null ? num(p.last_12m)
+             : num(p.count) !== null ? num(p.count)
+             : num(p.visits) !== null ? num(p.visits)
+             : num(p.all_time) || 0,
       }))
       .filter((p) => p.count > 0)
       .sort((a, b) => b.count - a.count)
